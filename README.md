@@ -1,19 +1,28 @@
+# API Incident Investigator
+### Black Friday Enterprise Case Study
+
+A Python-based investigation tool for analyzing API failures, rate-limit spikes, retry patterns, and customer impact.
+
 ## Dashboard Preview
 
 ![Black Friday Enterprise Incident Dashboard](Black_Friday_Enterprise_Dashboard_Preview.png)
 
-# API Incident Investigator — Black Friday Enterprise Case Study
+**Simulated enterprise incident**
+- 180,000 API requests analyzed
+- 32,400 failed API requests
+- 10,240 affected shopper sessions
+- 28,000 HTTP 429 rate-limit errors
+- 4,400 HTTP 503 service-unavailable errors
 
-## Black Friday Enterprise Incident Simulation
+[View Sample Incident Report (PDF)](Black_Friday_Sample_Incident_Report.pdf)
 
-![API Incident Investigator Dashboard](Black_Friday_Enterprise_Dashboard_Preview.png)
+## About This Project
 
-**Simulated incident:** 180,000 API attempts, 32,400 failed attempts, and 10,240 affected shopper sessions.
+A fully synthetic portfolio demonstration featuring NorthStar Electronics, a fictional large electronics retailer experiencing AI shopping assistant failures during Black Friday, November 27, 2026.
 
-This project uses entirely synthetic data and does not represent a real OpenAI customer incident.
+This is not a real OpenAI or retailer incident. No actual customer information is used.
 
-
-**A local, fully synthetic portfolio demonstration.** The default scenario is a fictional large electronics retailer, **NorthStar Electronics**, handling an AI-powered shopping assistant escalation during **Black Friday, November 27, 2026**. It is not a real Best Buy or OpenAI customer incident, and no customer information is used.
+The project was developed using Python and AI-assisted coding, with automated tests to validate the investigation logic.
 
 The visual interface uses a reusable HTML design template. All counts, trends, retry analysis, distinct-session impact, and reports are calculated from synthetic CSV records using Python.
 
