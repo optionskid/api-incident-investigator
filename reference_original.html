@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Incident Investigator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Design tokens ---------- */
+:root{
+  --bg:#F4F2EE;          /* page ground (warm off-white) */
+  --card:#FFFFFF;        /* card surface */
+  --line:#E6E1D8;        /* hairline borders */
+  --ink:#14130F;         /* primary text and dark fills */
+  --body:#4A463E;        /* secondary text */
+  --muted:#6B665C;       /* labels, captions (4.9:1 on --bg) */
+  --accent:#3B2FE0;      /* primary action, report card */
+  --fail:#F2561D;        /* failures, 429 */
+  --fail-text:#C2410C;   /* failure text on white */
+  --ok:#167A50;          /* success */
+  --violet:#6F63F5;      /* 401 / latency */
+  --pale:#D9D5F2;        /* request bars */
+  --radius:20px;
+  --font-display:'Bricolage Grotesque',sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+button:hover{filter:brightness(0.96)}
+input{font-family:inherit}
+.mono{font-family:var(--font-mono)}
+
+/* ---------- Layout ---------- */
+.shell{min-height:100vh;display:flex;flex-wrap:wrap;align-items:stretch}
+.side{flex:1 0 240px;max-width:100%;padding:28px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:28px}
+.main{flex:999 1 640px;min-width:0;padding:28px 40px 72px;display:flex;flex-direction:column;gap:24px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+.col-2{flex:2 1 560px;min-width:0}
+.col-1{flex:1 1 340px;min-width:0}
+
+/* ---------- Cards and text ---------- */
+.card{padding:28px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}
+.h3{font-family:var(--font-display);font-size:19px;font-weight:600;letter-spacing:-0.01em}
+.sub{font-size:13px;color:var(--muted)}
+.btn{min-height:52px;padding:0 22px;border-radius:14px;font-size:15px}
+.btn-primary{border:0;background:var(--accent);color:#fff;font-weight:600}
+.btn-secondary{border:1px solid #D8D2C6;background:#fff;color:var(--ink);font-weight:500}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+
+/* ---------- Sidebar ---------- */
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.brand-name{font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:-0.01em;line-height:1.15}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border-radius:12px;border:0;font-size:14px;font-weight:500;text-align:left}
+.note{margin-top:auto;padding:16px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+
+/* ---------- Command bar ---------- */
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.search{flex:1 1 320px;max-width:520px;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 16px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px;color:var(--ink)}
+.kbd{font-family:var(--font-mono);font-size:11px;color:var(--muted);padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:#E9E5DC;gap:2px}
+.seg button{min-height:36px;padding:0 14px;border-radius:9px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:500}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600}
+
+/* ---------- Hero ---------- */
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px;padding:16px 0 8px}
+.file-chip{display:inline-flex;align-items:center;gap:10px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%}
+h1.title{margin:18px 0 0;font-family:var(--font-display);font-weight:600;font-size:clamp(32px,4.2vw,54px);line-height:1.04;letter-spacing:-0.03em;max-width:18ch}
+.lede{margin:16px 0 0;font-size:16px;color:var(--body);max-width:62ch}
+
+/* ---------- KPIs ---------- */
+.kpi{flex:1 1 230px;min-width:0;padding:22px;border-radius:var(--radius);background:#fff;border:1px solid var(--line)}
+.kpi-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:8px}
+.kpi-val{font-family:var(--font-display);font-size:40px;font-weight:600;letter-spacing:-0.03em;line-height:1}
+
+/* ---------- Charts ---------- */
+.legend-inline{display:flex;gap:18px;font-size:12px;color:var(--body)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:0 0 12px}
+.hours{position:relative;margin-top:24px;height:220px;display:flex;align-items:flex-end;gap:5px;border-bottom:1px solid var(--line)}
+.hour{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end}
+.hour .req{position:relative;width:100%;border-radius:5px 5px 0 0;overflow:hidden}
+.hour .fail{position:absolute;left:0;right:0;bottom:0;background:var(--fail)}
+.tip{position:absolute;left:60.4%;top:0;transform:translateX(-50%);padding:6px 12px;border-radius:10px;background:var(--ink);color:#fff;font-size:12px;white-space:nowrap}
+.axis{position:relative;height:20px;margin-top:8px}
+.axis span{position:absolute;font-size:11px;color:var(--muted);font-family:var(--font-mono)}
+.donut{position:relative;width:168px;height:168px;margin:22px auto 0}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.legend-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.heat-row{display:flex;align-items:center;gap:14px}
+.heat-name{flex:0 0 150px;font-family:var(--font-mono);font-size:12px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat-cells{flex:1 1 0;min-width:0;display:flex;gap:3px}
+.heat-cells i{flex:1 1 0;min-width:0;height:28px;border-radius:4px}
+.spike{padding:18px;border-radius:16px;background:var(--bg)}
+.spike-stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px}
+.spike-stats small{display:block;font-size:12px;color:var(--muted)}
+
+/* ---------- Retry swimlanes ---------- */
+.lane{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 0;border-top:1px solid #EDE9E0}
+.lane-label{flex:0 0 210px;min-width:0}
+.lane-track{flex:1 1 320px;min-width:0;margin:0 22px;position:relative;height:32px}
+.lane-track .line{position:absolute;left:0;right:0;top:15px;height:2px;background:var(--line)}
+.attempt{position:absolute;top:3px;transform:translateX(-50%);min-width:34px;text-align:center;padding:3px 0;border-radius:8px;font-family:var(--font-mono);font-size:11px;font-weight:500;line-height:20px;border:2px solid #fff}
+
+/* ---------- Redaction + report ---------- */
+.log{margin-top:20px;padding:16px;border-radius:14px;background:var(--bg);font-family:var(--font-mono);font-size:12px;line-height:2;color:var(--body);overflow-x:auto}
+.log div{white-space:nowrap}
+.bar-redact{display:inline-block;height:13px;border-radius:3px;background:var(--ink);vertical-align:middle}
+.stat3{display:flex;gap:12px;margin-top:20px}
+.stat3 div{flex:1 1 0;padding:14px;border-radius:14px;border:1px solid var(--line)}
+.stat3 b{display:block;font-family:var(--font-display);font-size:28px;font-weight:600;line-height:1}
+.stat3 span{font-size:12px;color:var(--muted)}
+.report{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;padding:36px;border-radius:24px;background:var(--accent);color:#fff}
+.report p{margin:14px 0 0;color:#E2DFFF;max-width:62ch;font-size:15px}
+.step{display:flex;gap:12px}
+.step b{flex:0 0 26px;height:26px;border-radius:50%;background:#fff;color:var(--accent);font-size:12px;display:flex;align-items:center;justify-content:center}
+.dl{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 20px;border-radius:14px;font-size:15px}
+.dl.solid{border:0;background:#fff;color:var(--ink);font-weight:600}
+.dl.ghost{border:1px solid #A59DFA;background:transparent;color:#fff;font-weight:500}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="side">
+  <div class="brand">
+    <div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F2EE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+    <div class="brand-name">Incident<br>Investigator</div>
+  </div>
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
+  <div class="note">
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600"><span class="dot" style="background:var(--fail)"></span>Synthetic data only</div>
+    <div class="sub" style="font-size:12px;margin-top:4px">Research prototype. No real customer logs are stored.</div>
+  </div>
+</aside>
+
+<main class="main">
+
+  <div class="bar">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B665C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-4.3-4.3"/></svg>
+      <input type="text" aria-label="Search requests" placeholder="Search a request ID, endpoint or status code">
+      <span class="kbd">Ctrl K</span>
+    </div>
+    <div class="seg"><button type="button" class="on">24 h</button><button type="button">7 d</button><button type="button">30 d</button></div>
+  </div>
+
+  <section class="hero">
+    <div style="flex:3 1 480px;min-width:0">
+      <div class="file-chip"><span class="dot" style="background:var(--ok)"></span><span class="mono">api_logs_2026-11-21.csv</span><span>48,212 rows, credentials redacted</span></div>
+      <h1 class="title">A rate-limit spike at 14:11 UTC caused 37% of the day's failures.</h1>
+      <p class="lede">2,560 requests were rejected across two windows. Most affected clients retried at a fixed interval, which kept pressure on the limit and prolonged the spike.</p>
+    </div>
+    <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:12px">
+      <button type="button" class="btn btn-primary">Generate incident report</button>
+      <button type="button" class="btn btn-secondary">Upload new logs</button>
+    </div>
+  </section>
+
+  <section class="row" id="kpis"></section>
+
+  <section class="row">
+    <div class="card col-2">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div><div class="h3">Traffic and failures by hour</div><div class="sub">UTC, 24 hour window</div></div>
+        <div class="legend-inline">
+          <span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:var(--pale)"></i>Requests</span>
+          <span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:var(--fail)"></i>Failed</span>
+        </div>
+      </div>
+      <div class="hours" id="hours">
+        <div class="tip">14:00 &middot; 4,650 requests &middot; 2,900 failed (62%)</div>
+      </div>
+      <div class="axis">
+        <span style="left:0">00:00</span>
+        <span style="left:25%;transform:translateX(-50%)">06:00</span>
+        <span style="left:50%;transform:translateX(-50%)">12:00</span>
+        <span style="left:75%;transform:translateX(-50%)">18:00</span>
+        <span style="right:0">23:00</span>
+      </div>
+    </div>
+    <div class="card col-1">
+      <div class="h3">What failed</div>
+      <div class="sub">Share of 6,931 failed requests</div>
+      <div class="donut">
+        <svg width="168" height="168" viewBox="0 0 140 140" role="img" aria-label="Donut chart of failures: 49.2 percent rate limited, 17.1 percent unauthorized, 18.8 percent server errors, 14.9 percent other client errors" style="display:block">
+          <g transform="rotate(-90 70 70)" fill="none" stroke-width="16" id="segs"><circle cx="70" cy="70" r="54" stroke="#EFEBE4"/></g>
+        </svg>
+        <div class="donut-center"><div style="font-family:var(--font-display);font-size:30px;font-weight:600;letter-spacing:-0.02em;line-height:1">6,931</div><div class="sub" style="font-size:12px">failures</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:24px" id="legend"></div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card col-2">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div><div class="h3">Rate-limit heatmap</div><div class="sub">429 responses per minute and endpoint, 14:00 to 14:29 UTC</div></div>
+        <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">Fewer
+          <span style="display:inline-flex;gap:3px" id="scale"></span>More</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:22px" id="heat"></div>
+      <div class="heat-row" style="margin-top:8px">
+        <div style="flex:0 0 150px"></div>
+        <div style="flex:1 1 0;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--font-mono)"><span>14:00</span><span>14:10</span><span>14:20</span><span>14:29</span></div>
+      </div>
+    </div>
+    <div class="card col-1" style="display:flex;flex-direction:column;gap:14px">
+      <div><div class="h3">Detected spikes</div><div class="sub">Minutes above the rolling mean plus three standard deviations (170 requests per minute)</div></div>
+      <div id="spikes" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card col-2">
+      <div class="h3">Retry sequences</div>
+      <div class="sub">Each dot is one attempt, placed by seconds since the first call. Tight clusters mean no backoff.</div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:22px">
+        <div style="flex:0 0 210px"></div>
+        <div id="ticks" style="flex:1 1 320px;min-width:0;position:relative;height:18px;margin:0 22px"></div>
+      </div>
+      <div id="retries"></div>
+    </div>
+    <div class="card col-1">
+      <div class="h3">Credential redaction</div>
+      <div class="sub">Secrets are masked before any analysis runs</div>
+      <div class="log">
+        <div>Authorization: Bearer <span class="bar-redact" style="width:120px"></span></div>
+        <div>x-api-key: <span class="bar-redact" style="width:150px"></span></div>
+        <div>contact: <span class="bar-redact" style="width:100px"></span></div>
+      </div>
+      <div class="stat3">
+        <div><b>11</b><span>API keys</span></div>
+        <div><b>6</b><span>Tokens</span></div>
+        <div><b>4</b><span>Emails</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="report">
+    <div style="flex:2 1 460px;min-width:0">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px">
+        <span class="mono" style="color:#E2DFFF">INC-2026-1121</span>
+        <span class="pill" style="background:#fff;color:var(--ink)">Severity 2</span>
+      </div>
+      <div style="font-family:var(--font-display);font-size:30px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;margin-top:12px;max-width:24ch">Rate-limit spike amplified by fixed-interval retries</div>
+      <p>Between 14:11 and 14:23 UTC, 2,560 requests were rate limited after volume rose to 12 times baseline. Most affected clients retried at a fixed 0.5 s interval, which kept pressure on the limit and extended the spike.</p>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:22px;font-size:14px">
+        <div class="step"><b>1</b><span>Add exponential backoff with jitter to client retries.</span></div>
+        <div class="step"><b>2</b><span>Stop retrying 401 responses; they cannot succeed without new credentials.</span></div>
+        <div class="step"><b>3</b><span>Smooth batch traffic or request a higher rate-limit tier.</span></div>
+      </div>
+    </div>
+    <div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#E2DFFF">Download</div>
+      <button type="button" class="dl solid"><span>PDF summary</span><span class="mono" style="font-size:12px;color:var(--muted)">.pdf</span></button>
+      <button type="button" class="dl ghost"><span>Markdown for tickets</span><span class="mono" style="font-size:12px;color:#E2DFFF">.md</span></button>
+      <button type="button" class="dl ghost"><span>Raw evidence</span><span class="mono" style="font-size:12px;color:#E2DFFF">.json</span></button>
+      <div style="font-size:12px;color:#E2DFFF">Reports contain redacted evidence only.</div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+/* ---------- Data (synthetic) ---------- */
+var NAV = [
+  { label: 'Investigate', d: 'M3 12h4l3-8 4 16 3-8h4', active: true },
+  { label: 'Rate limits', d: 'M12 14l4-4M4.5 18a9 9 0 1115 0' },
+  { label: 'Retries', d: 'M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3' },
+  { label: 'Redaction', d: 'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z' },
+  { label: 'Reports', d: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zM14 3v5h5' }
+];
+
+var KPIS = [
+  { label: 'Total requests', value: '48,212', color: 'var(--ink)',       stroke: '#6B665C', pts: '0,28 15,26 30,27 45,22 60,18 75,17 90,6 105,16 120,20' },
+  { label: 'Failed requests', value: '6,931', color: 'var(--fail-text)', stroke: '#F2561D', pts: '0,30 15,29 30,30 45,28 60,27 75,26 90,4 105,24 120,28' },
+  { label: 'Failure rate',    value: '14.4%', color: 'var(--ink)',       stroke: '#F2561D', pts: '0,26 15,26 30,25 45,26 60,25 75,24 90,3 105,22 120,25' },
+  { label: 'p95 latency',     value: '1.84 s', color: 'var(--ink)',      stroke: '#6F63F5', pts: '0,24 15,25 30,24 45,23 60,24 75,22 90,8 105,20 120,23' }
+];
+
+/* Requests per hour as % of the peak hour (14:00 = 4,650 requests) */
+var REQS = [30,26,24,23,25,29,34,40,46,52,55,56,54,57,100,58,55,50,46,42,38,35,33,31];
+
+var PARTS = [
+  { label: 'Rate limited (429)',        count: '3,412', pct: 49.2, color: '#F2561D' },
+  { label: 'Unauthorized (401)',        count: '1,184', pct: 17.1, color: '#6F63F5' },
+  { label: 'Server errors (500, 503)',  count: '1,303', pct: 18.8, color: '#14130F' },
+  { label: 'Other client errors',       count: '1,032', pct: 14.9, color: '#B9B3A7' }
+];
+
+var HEAT_PALETTE = ['#EFEBE4', '#FBD9C6', '#F7B08A', '#F2561D', '#8F2B0A'];
+var HEAT_ROWS = [
+  { name: '/v1/chat/completions', s1: 4, s2: 3 },
+  { name: '/v1/embeddings',       s1: 4, s2: 3 },
+  { name: '/v1/responses',        s1: 2, s2: 1 },
+  { name: '/v1/images',           s1: 1, s2: 0 },
+  { name: '/v1/audio',            s1: 0, s2: 0 }
+];
+
+var SPIKES = [
+  { window: '14:11 to 14:16', severity: 'High',   bg: '#FAD4D0', fg: '#991B1B', peak: '420 / min', hits: '1,912', mult: '12x' },
+  { window: '14:21 to 14:23', severity: 'Medium', bg: '#FFE9D6', fg: '#9A3412', peak: '294 / min', hits: '648',   mult: '8x' }
+];
+
+var CODE_STYLE = {
+  '200': { bg: '#167A50', fg: '#FFFFFF' },
+  '429': { bg: '#F2561D', fg: '#14130F' },
+  '503': { bg: '#14130F', fg: '#FFFFFF' },
+  '401': { bg: '#6F63F5', fg: '#FFFFFF' }
+};
+/* Attempts are [status code, seconds since first call] */
+var RETRIES = [
+  { id: 'chain_8c21', endpoint: 'POST /v1/chat/completions', verdict: 'No backoff',          bg: '#FFE9D6', fg: '#9A3412', attempts: [['429',0],['429',0.5],['429',1],['200',1.5]] },
+  { id: 'chain_41ab', endpoint: 'POST /v1/embeddings',       verdict: 'Retry storm',         bg: '#FAD4D0', fg: '#991B1B', attempts: [['429',0],['429',0.5],['429',1],['429',1.5],['429',2],['429',2.5]] },
+  { id: 'chain_d09e', endpoint: 'POST /v1/chat/completions', verdict: 'Healthy backoff',     bg: '#D7F0E3', fg: '#14663F', attempts: [['503',0],['503',1],['200',3]] },
+  { id: 'chain_77f4', endpoint: 'POST /v1/responses',        verdict: 'Non-retryable error', bg: '#E4E1FF', fg: '#3730A3', attempts: [['401',0],['401',0.5],['401',1],['401',1.5]] }
+];
+
+/* ---------- Rendering ---------- */
+function $(id) { return document.getElementById(id); }
+
+$('nav').innerHTML = NAV.map(function (n) {
+  var bg = n.active ? '#14130F' : 'transparent';
+  var fg = n.active ? '#FFFFFF' : '#4A463E';
+  return '<button type="button" style="background:' + bg + ';color:' + fg + '">' +
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + n.d + '"/></svg>' +
+    n.label + '</button>';
+}).join('');
+
+$('kpis').innerHTML = KPIS.map(function (k) {
+  return '<div class="kpi"><div class="sub">' + k.label + '</div>' +
+    '<div class="kpi-top"><div class="kpi-val" style="color:' + k.color + '">' + k.value + '</div>' +
+    '<svg width="96" height="32" viewBox="0 0 120 36" fill="none" aria-hidden="true"><polyline points="' + k.pts + '" stroke="' + k.stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>';
+}).join('');
+
+$('hours').insertAdjacentHTML('afterbegin', REQS.map(function (h, i) {
+  var bg = i === 14 ? '#B8B0F0' : '#D9D5F2';
+  var fh = i === 14 ? 62 : 9;
+  return '<div class="hour"><div class="req" style="height:' + h + '%;background:' + bg + '"><div class="fail" style="height:' + fh + '%"></div></div></div>';
+}).join(''));
+
+var C = 2 * Math.PI * 54, cum = 0;
+$('segs').insertAdjacentHTML('beforeend', PARTS.map(function (p) {
+  var len = p.pct / 100 * C;
+  var out = '<circle cx="70" cy="70" r="54" stroke="' + p.color + '" stroke-dasharray="' + (len - 3).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-cum).toFixed(1) + '"/>';
+  cum += len;
+  return out;
+}).join(''));
+
+$('legend').innerHTML = PARTS.map(function (p) {
+  return '<div class="legend-row"><span style="display:inline-flex;align-items:center;gap:10px;min-width:0"><i class="sw" style="background:' + p.color + '"></i>' + p.label + '</span>' +
+    '<span style="white-space:nowrap;color:var(--body)"><strong style="font-weight:600;color:var(--ink)">' + p.count + '</strong> &middot; ' + p.pct.toFixed(1) + '%</span></div>';
+}).join('');
+
+$('scale').innerHTML = HEAT_PALETTE.map(function (c) {
+  return '<i class="sw" style="width:16px;height:16px;background:' + c + '"></i>';
+}).join('');
+
+$('heat').innerHTML = HEAT_ROWS.map(function (r, ri) {
+  var cells = '';
+  for (var c = 0; c < 30; c++) {
+    var lvl = 0;
+    if (c >= 11 && c <= 16) lvl = Math.max(0, r.s1 - ((c === 11 || c === 16) ? 1 : 0));
+    else if (c >= 21 && c <= 23) lvl = Math.max(0, r.s2 - ((c === 21 || c === 23) ? 1 : 0));
+    else if ((c * 7 + ri * 3) % 11 === 0) lvl = 1;
+    cells += '<i style="background:' + HEAT_PALETTE[lvl] + '"></i>';
+  }
+  return '<div class="heat-row"><div class="heat-name">' + r.name + '</div><div class="heat-cells">' + cells + '</div></div>';
+}).join('');
+
+$('spikes').innerHTML = SPIKES.map(function (s) {
+  return '<div class="spike"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+    '<span class="mono" style="font-size:13px;font-weight:500">' + s.window + '</span>' +
+    '<span class="pill" style="background:' + s.bg + ';color:' + s.fg + '">' + s.severity + '</span></div>' +
+    '<div class="spike-stats"><div><small>Peak</small><b>' + s.peak + '</b></div><div><small>429s</small><b>' + s.hits + '</b></div><div><small>Vs baseline</small><b>' + s.mult + '</b></div></div></div>';
+}).join('');
+
+$('ticks').innerHTML = [0, 1, 2, 3, 4, 5].map(function (s) {
+  return '<span style="position:absolute;top:0;left:' + (s / 5 * 100) + '%;transform:translateX(-50%);font-size:11px;color:var(--muted);font-family:var(--font-mono)">' + s + 's</span>';
+}).join('');
+
+$('retries').innerHTML = RETRIES.map(function (r) {
+  var dots = r.attempts.map(function (a) {
+    var st = CODE_STYLE[a[0]];
+    return '<span class="attempt" style="left:' + (a[1] / 5 * 100) + '%;background:' + st.bg + ';color:' + st.fg + '">' + a[0] + '</span>';
+  }).join('');
+  return '<div class="lane"><div class="lane-label"><div class="mono" style="font-size:13px;font-weight:500">' + r.id + '</div>' +
+    '<div class="sub" style="font-size:12px">' + r.endpoint + '</div>' +
+    '<span class="pill" style="margin-top:8px;background:' + r.bg + ';color:' + r.fg + '">' + r.verdict + '</span></div>' +
+    '<div class="lane-track"><div class="line"></div>' + dots + '</div></div>';
+}).join('');
+</script>
+</body>
+</html>

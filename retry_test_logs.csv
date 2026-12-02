@@ -1,0 +1,5 @@
+timestamp,request_id,status,error_code,endpoint,latency_ms,operation_id,attempt
+2026-11-20T09:00:00,req_101,429,rate_limit_exceeded,/v1/responses,910,op_100,1
+2026-11-20T09:00:05,req_102,429,rate_limit_exceeded,/v1/responses,950,op_100,2
+2026-11-20T09:00:10,req_103,429,rate_limit_exceeded,/v1/responses,990,op_100,3
+2026-11-20T09:00:15,req_104,429,rate_limit_exceeded,/v1/responses,1030,op_100,4

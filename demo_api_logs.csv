@@ -1,0 +1,95 @@
+timestamp,request_id,status,error_code,endpoint,latency_ms,operation_id,attempt,message
+2026-11-20T09:00:00Z,req_0001,200,,/v1/responses,115,,,Authorization: Bearer FAKE_TEST_TOKEN_123
+2026-11-20T09:00:17Z,req_0002,200,,/v1/embeddings,146,,,
+2026-11-20T09:00:34Z,req_0003,200,,/v1/audio/transcriptions,177,,,
+2026-11-20T09:00:51Z,req_0004,200,,/v1/images,208,,,
+2026-11-20T09:01:08Z,req_0005,200,,/v1/responses,239,,,
+2026-11-20T09:01:25Z,req_0006,401,invalid_api_key,/v1/embeddings,865,,,Example response
+2026-11-20T09:01:42Z,req_0007,200,,/v1/audio/transcriptions,301,,,
+2026-11-20T09:02:16Z,req_0009,200,,/v1/responses,363,,,
+2026-11-20T09:02:33Z,req_0010,401,invalid_api_key,/v1/embeddings,1037,,,Example response
+2026-11-20T09:02:59Z,req_0008,200,,/v1/images,332,,,
+2026-11-20T09:03:07Z,req_0012,200,,/v1/images,456,,,
+2026-11-20T09:03:24Z,req_0013,200,,/v1/responses,487,,,
+2026-11-20T09:03:50Z,req_0011,200,,/v1/audio/transcriptions,425,,,
+2026-11-20T09:04:15Z,req_0016,200,,/v1/images,580,,,
+2026-11-20T09:04:41Z,req_0014,200,,/v1/embeddings,518,,,
+2026-11-20T09:04:58Z,req_0015,403,permission_denied,/v1/audio/transcriptions,1252,,,Example response
+2026-11-20T09:05:06Z,req_0019,200,,/v1/audio/transcriptions,193,,,
+2026-11-20T09:05:32Z,req_0017,200,,/v1/responses,131,,,
+2026-11-20T09:05:49Z,req_0018,200,,/v1/embeddings,162,,,
+2026-11-20T09:06:23Z,req_0020,200,,/v1/images,224,,,
+2026-11-20T09:06:40Z,req_0021,200,,/v1/responses,255,,,
+2026-11-20T09:06:57Z,req_0022,200,,/v1/embeddings,286,,,
+2026-11-20T09:07:14Z,req_0023,200,,/v1/audio/transcriptions,317,,,
+2026-11-20T09:07:31Z,req_0024,200,,/v1/images,348,,,
+2026-11-20T09:07:48Z,req_0025,200,,/v1/responses,379,,,
+2026-11-20T09:08:05Z,req_0026,200,,/v1/embeddings,410,,,
+2026-11-20T09:08:22Z,req_0027,200,,/v1/audio/transcriptions,441,,,
+2026-11-20T09:08:39Z,req_0028,429,rate_limit_exceeded,/v1/images,711,,,Example response
+2026-11-20T09:09:13Z,req_0030,429,rate_limit_exceeded,/v1/embeddings,797,,,Example response
+2026-11-20T09:09:30Z,req_0031,200,,/v1/audio/transcriptions,565,,,
+2026-11-20T09:09:47Z,req_0032,429,rate_limit_exceeded,/v1/images,883,,,Example response
+2026-11-20T09:09:56Z,req_0029,200,,/v1/responses,503,,,
+2026-11-20T09:10:04Z,req_0033,200,,/v1/responses,147,,,
+2026-11-20T09:10:21Z,req_0034,200,,/v1/embeddings,178,,,
+2026-11-20T09:10:38Z,req_0035,429,rate_limit_exceeded,/v1/audio/transcriptions,1012,,,Example response
+2026-11-20T09:11:00Z,retry_001,429,rate_limit_exceeded,/v1/responses,950,op_batch_42,1,Synthetic retry test
+2026-11-20T09:11:05Z,retry_002,429,rate_limit_exceeded,/v1/responses,1000,op_batch_42,2,Synthetic retry test
+2026-11-20T09:11:10Z,retry_003,429,rate_limit_exceeded,/v1/responses,1050,op_batch_42,3,Synthetic retry test
+2026-11-20T09:11:12Z,req_0037,429,rate_limit_exceeded,/v1/responses,1098,,,Example response
+2026-11-20T09:11:15Z,retry_004,429,rate_limit_exceeded,/v1/responses,1100,op_batch_42,4,Synthetic retry test
+2026-11-20T09:11:29Z,req_0038,200,,/v1/embeddings,302,,,
+2026-11-20T09:11:55Z,req_0036,200,,/v1/images,240,,,
+2026-11-20T09:12:03Z,req_0040,200,,/v1/images,364,,,
+2026-11-20T09:12:20Z,req_0041,200,,/v1/responses,395,,,
+2026-11-20T09:12:46Z,req_0039,429,rate_limit_exceeded,/v1/audio/transcriptions,1184,,,Example response
+2026-11-20T09:13:11Z,req_0044,200,,/v1/images,488,,,
+2026-11-20T09:13:37Z,req_0042,200,,/v1/embeddings,426,,,
+2026-11-20T09:13:54Z,req_0043,429,rate_limit_exceeded,/v1/audio/transcriptions,1356,,,Example response
+2026-11-20T09:14:02Z,req_0047,200,,/v1/audio/transcriptions,581,,,
+2026-11-20T09:14:28Z,req_0045,200,,/v1/responses,519,,,
+2026-11-20T09:14:45Z,req_0046,200,,/v1/embeddings,550,,,
+2026-11-20T09:15:19Z,req_0048,429,rate_limit_exceeded,/v1/images,1571,,,Example response
+2026-11-20T09:15:36Z,req_0049,200,,/v1/responses,163,,,
+2026-11-20T09:15:53Z,req_0050,200,,/v1/embeddings,194,,,
+2026-11-20T09:16:10Z,req_0051,200,,/v1/audio/transcriptions,225,,,
+2026-11-20T09:16:27Z,req_0052,429,insufficient_quota,/v1/images,1743,,,Example response
+2026-11-20T09:16:44Z,req_0053,200,,/v1/responses,287,,,
+2026-11-20T09:17:01Z,req_0054,429,insufficient_quota,/v1/embeddings,729,,,Example response
+2026-11-20T09:17:18Z,req_0055,200,,/v1/audio/transcriptions,349,,,
+2026-11-20T09:17:35Z,req_0056,200,,/v1/images,380,,,
+2026-11-20T09:18:09Z,req_0058,200,,/v1/embeddings,442,,,
+2026-11-20T09:18:26Z,req_0059,200,,/v1/audio/transcriptions,473,,,
+2026-11-20T09:18:52Z,req_0057,200,,/v1/responses,411,,,
+2026-11-20T09:19:00Z,req_0061,500,server_error,/v1/responses,1030,,,Example response
+2026-11-20T09:19:17Z,req_0062,200,,/v1/embeddings,566,,,
+2026-11-20T09:19:34Z,req_0063,200,,/v1/audio/transcriptions,117,,,
+2026-11-20T09:19:43Z,req_0060,200,,/v1/images,504,,,
+2026-11-20T09:20:08Z,req_0065,200,,/v1/responses,179,,,
+2026-11-20T09:20:25Z,req_0066,500,server_error,/v1/embeddings,1245,,,Example response
+2026-11-20T09:20:51Z,req_0064,200,,/v1/images,148,,,
+2026-11-20T09:21:16Z,req_0069,200,,/v1/responses,303,,,
+2026-11-20T09:21:42Z,req_0067,200,,/v1/audio/transcriptions,241,,,
+2026-11-20T09:21:59Z,req_0068,200,,/v1/images,272,,,
+2026-11-20T09:22:07Z,req_0072,503,service_unavailable,/v1/images,1503,,,Example response
+2026-11-20T09:22:33Z,req_0070,200,,/v1/embeddings,334,,,
+2026-11-20T09:22:50Z,req_0071,200,,/v1/audio/transcriptions,365,,,
+2026-11-20T09:23:24Z,req_0073,200,,/v1/responses,427,,,
+2026-11-20T09:23:41Z,req_0074,200,,/v1/embeddings,458,,,
+2026-11-20T09:23:58Z,req_0075,200,,/v1/audio/transcriptions,489,,,
+2026-11-20T09:24:15Z,req_0076,200,,/v1/images,520,,,
+2026-11-20T09:24:32Z,req_0077,200,,/v1/responses,551,,,
+2026-11-20T09:24:49Z,req_0078,200,,/v1/embeddings,582,,,
+2026-11-20T09:25:06Z,req_0079,500,server_error,/v1/audio/transcriptions,704,,,Example response
+2026-11-20T09:25:23Z,req_0080,200,,/v1/images,164,,,
+2026-11-20T09:25:40Z,req_0081,200,,/v1/responses,195,,,
+2026-11-20T09:26:14Z,req_0083,200,,/v1/audio/transcriptions,257,,,
+2026-11-20T09:26:31Z,req_0084,200,,/v1/images,288,,,
+2026-11-20T09:26:57Z,req_0082,200,,/v1/embeddings,226,,,
+2026-11-20T09:27:05Z,req_0086,200,,/v1/embeddings,350,,,
+2026-11-20T09:27:22Z,req_0087,200,,/v1/audio/transcriptions,381,,,
+2026-11-20T09:27:48Z,req_0085,200,,/v1/responses,319,,,
+2026-11-20T09:28:13Z,req_0090,200,,/v1/embeddings,474,,,
+2026-11-20T09:28:39Z,req_0088,200,,/v1/images,412,,,
+2026-11-20T09:28:56Z,req_0089,200,,/v1/responses,443,,,

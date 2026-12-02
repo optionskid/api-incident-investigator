@@ -1,0 +1,4 @@
+timestamp,request_id,status,error_code
+2026-11-20T10:00:00,test_001,200,
+2026-11-20T10:01:00,test_002,abc,invalid_status
+2026-11-20T10:02:00,test_003,429,rate_limit_exceeded
