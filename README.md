@@ -1,4 +1,17 @@
+## Dashboard Preview
+
+![Black Friday Enterprise Incident Dashboard](Black_Friday_Enterprise_Dashboard_Preview.png)
+
 # API Incident Investigator — Black Friday Enterprise Case Study
+
+## Black Friday Enterprise Incident Simulation
+
+![API Incident Investigator Dashboard](Black_Friday_Enterprise_Dashboard_Preview.png)
+
+**Simulated incident:** 180,000 API attempts, 32,400 failed attempts, and 10,240 affected shopper sessions.
+
+This project uses entirely synthetic data and does not represent a real OpenAI customer incident.
+
 
 **A local, fully synthetic portfolio demonstration.** The default scenario is a fictional large electronics retailer, **NorthStar Electronics**, handling an AI-powered shopping assistant escalation during **Black Friday, November 27, 2026**. It is not a real Best Buy or OpenAI customer incident, and no customer information is used.
 
@@ -6,9 +19,9 @@ The visual interface uses a reusable HTML design template. All counts, trends, r
 
 **Development note:** This is a personal learning and portfolio project, developed with AI-assisted coding and verified with automated tests. The simulation is not affiliated with or endorsed by any AI provider or retailer.
 
-## Run on Windows
+## Run Locally (Windows)
 
-1. Extract the ZIP to a new folder (do not overwrite your previous working portal).
+1. Download the project using **Code → Download ZIP** on this GitHub page, then extract the ZIP to a folder on your computer.
 2. Double-click **`run_portal.bat`**. Alternatively open the folder in VS Code and run:
 
    ```powershell
