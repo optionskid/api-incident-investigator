@@ -108,13 +108,17 @@ python generate_black_friday.py
 
 The generator uses a fixed random seed and produces 180,000 synthetic CSV rows. There are no calls to OpenAI APIs and no billable model usage.
 
+
 ## Automated tests
 
 ```powershell
 python -m pytest -q
 ```
 
-The test suite covers HTTP error classification, spike and retry detectors, CSV validation, session deduplication, case selection, compressed upload, full-volume search, actual report downloads, and the original chart regression cases. At packaging time, **33 tests passed**.
+The test suite covers HTTP error classification, spike and retry detection, CSV validation, session deduplication, scenario selection, compressed uploads, full-volume search, report downloads, and chart regression tests.
+
+The GitHub-ready version passed **36 automated tests**.
+
 
 ## Files to show a hiring manager
 
